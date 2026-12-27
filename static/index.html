@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fc8019">
+  <meta name="description" content="Twiggy Genie — order safely from any AI assistant, over MCP.">
+  <title>Twiggy Genie — Food, thoughtfully delivered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-frame">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Twiggy Genie home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-word">twiggy<span>genie</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button class="location-pill" id="locationButton" type="button" aria-label="Change delivery profile"><span aria-hidden="true">⌖</span><span id="locationLabel">Bengaluru</span><span class="chevron" aria-hidden="true">⌄</span></button>
+        <button class="orders-button" id="groupOrderButton" type="button" title="Order together with friends via a shared link">👥 Group</button>
+        <button class="orders-button" id="ordersButton" type="button">Orders</button>
+        <button class="avatar-button" id="profileButton" type="button" aria-label="Open profile">D</button>
+        <button class="signin-button" id="signinButton" type="button">Sign in</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-layout">
+      <section class="discover-column" aria-labelledby="page-heading">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR FOOD, YOUR RULES</div>
+            <h1 id="page-heading">Good food. <em>No guesswork.</em></h1>
+            <p class="welcome-copy">Genie enforces your diet, allergens, and budget in the backend — every step of the way.</p>
+          </div>
+        </div>
+
+        <div class="preference-strip" id="preferenceStrip" aria-live="polite">
+          <span class="pref-icon" aria-hidden="true">✦</span>
+          <span id="preferenceSummary">Sign in to apply your dietary preferences & allergen protections.</span>
+          <button type="button" id="editPreferencesButton" class="text-button">Edit preferences <span aria-hidden="true">↗</span></button>
+        </div>
+
+        <section class="context-banner" id="contextBanner" hidden aria-label="Time and weather-aware suggestions">
+          <div class="context-banner-head">
+            <div>
+              <div class="context-pill" id="contextWeatherPill">⛅ Loading right-now picks…</div>
+              <p class="context-reason" id="contextReason"></p>
+            </div>
+            <button type="button" class="text-button" id="askContextGenieButton">Ask Genie <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="context-picks" id="contextPicks"></div>
+        </section>
+
+        <div class="section-heading browse-heading">
+          <div><span class="eyebrow muted">THE GOOD STUFF</span><h2>Find your next favourite</h2></div>
+          <span class="result-count" id="resultCount">Loading…</span>
+        </div>
+
+        <div class="search-controls">
+          <label class="search-box" for="searchInput"><span aria-hidden="true">⌕</span><input id="searchInput" name="restaurant-search" type="search" autocomplete="off" placeholder="Search restaurants or cuisines…"><kbd>/</kbd></label>
+          <button class="filter-button" id="filterButton" type="button" aria-expanded="false"><span aria-hidden="true">☷</span> Filters <span class="filter-count" id="filterCount">0</span></button>
+        </div>
+        <div class="filter-panel" id="filterPanel" hidden>
+          <label>Cuisine<select id="cuisineFilter" name="cuisine-filter" autocomplete="off"><option value="">All cuisines</option><option>North Indian</option><option>South Indian</option><option>Chinese</option><option>Biryani</option><option>Street Food</option><option>Desserts</option><option>Healthy</option><option>Seafood</option></select></label>
+          <label>Minimum rating<select id="ratingFilter" name="rating-filter" autocomplete="off"><option value="">Any rating</option><option value="4">4.0+</option><option value="4.5">4.5+</option></select></label>
+          <label>Max delivery ETA<select id="etaFilter" name="eta-filter" autocomplete="off"><option value="">Any time</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label>
+          <label class="check-filter"><input type="checkbox" id="vegFilter" name="veg-only"> Vegetarian dishes only</label>
+          <button class="clear-filter" id="clearFilters" type="button">Clear filters</button>
+        </div>
+
+        <div class="chips-row" aria-label="Popular categories">
+          <button type="button" class="category-chip active" data-category="">✳ For you</button>
+          <button type="button" class="category-chip" data-category="North Indian">🍛 North Indian</button>
+          <button type="button" class="category-chip" data-category="South Indian">🥥 South Indian</button>
+          <button type="button" class="category-chip" data-category="Chinese">🥢 Chinese</button>
+          <button type="button" class="category-chip" data-category="Biryani">🍚 Biryani</button>
+          <button type="button" class="category-chip" data-category="Desserts">🍰 Desserts</button>
+        </div>
+
+        <div id="restaurantGrid" class="restaurant-grid" aria-live="polite" aria-busy="true">
+          <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+        </div>
+      </section>
+
+      <aside class="genie-column" id="genie-panel" aria-label="Genie assistant and cart">
+        <section class="genie-card">
+          <div class="genie-header">
+            <div class="genie-avatar" aria-hidden="true"><span>✳</span></div>
+            <div class="genie-title"><h2>Genie</h2><p><span class="live-dot"></span> Ready when you are</p></div>
+            <button class="icon-button clear-chat" id="clearChatButton" type="button" aria-label="Start a new chat" title="New chat">↻</button>
+            <button class="icon-button more-button" id="chatInfoButton" type="button" aria-label="About Genie" title="About Genie">···</button>
+          </div>
+          <div class="live-order-banner" id="liveOrderBanner" hidden aria-live="polite">
+            <div class="live-order-top">
+              <strong id="liveOrderTitle">Order #—</strong>
+              <span class="status-pill" id="liveOrderStatus">PLACED</span>
+            </div>
+            <div class="order-track" id="liveOrderTrack"></div>
+            <div class="live-order-foot">
+              <span id="liveOrderMeta">Kitchen received your order</span>
+              <button type="button" class="text-button" id="liveOrderOpenButton">Track details ↗</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
+            <div class="date-divider"><span>YOUR GENIE SESSION</span></div>
+            <article class="message assistant-message">
+              <div class="message-avatar" aria-hidden="true">✳</div>
+              <div class="message-content"><div class="message-meta">Genie <time>just now</time></div><div class="message-bubble">Hey there! 👋 What sounds good today? Tell me what you’re craving, your budget, or how quickly you need it. I’ll take care of your preferences.</div></div>
+            </article>
+          </div>
+          <div class="suggestion-area" id="suggestionArea">
+            <span class="suggestion-label">TRY ASKING</span>
+            <div class="suggestion-pills">
+              <button type="button" class="suggestion-pill" data-prompt="Something spicy under ₹300, please">🌶 Spicy under ₹300</button>
+              <button type="button" class="suggestion-pill" data-prompt="A light Jain lunch">🥗 Light Jain lunch</button>
+              <button type="button" class="suggestion-pill" data-prompt="A dessert under ₹150">🍰 Sweet treat</button>
+            </div>
+          </div>
+          <form class="chat-composer" id="chatForm">
+            <label class="sr-only" for="chatInput">Message Genie</label>
+            <textarea id="chatInput" name="message" rows="1" maxlength="2000" placeholder="Tell Genie what you’re craving…" autocomplete="off"></textarea>
+            <button type="button" class="voice-button" id="voiceInputButton" aria-label="Start voice input" aria-pressed="false" title="Speak your order"><span aria-hidden="true">🎙</span></button>
+            <button type="button" class="voice-button" id="voiceOutputButton" aria-label="Turn on spoken replies" aria-pressed="false" title="Read Genie replies aloud"><span aria-hidden="true">◖))</span></button>
+            <button type="submit" id="sendButton" class="send-button" aria-label="Send message"><span aria-hidden="true">↑</span></button>
+          </form>
+          <div class="composer-foot"><span>Genie checks your profile before adding anything.</span><span><kbd>↵</kbd> to send</span></div>
+        </section>
+
+        <section class="cart-card" aria-labelledby="cart-heading">
+          <div class="cart-heading-row"><div><div class="eyebrow muted">READY WHEN YOU ARE</div><h2 id="cart-heading">Your cart <span id="cartCount" class="count-bubble">0</span></h2></div><div class="cart-head-actions"><button type="button" class="text-button" id="clearCartButton" hidden>Clear</button><button type="button" class="text-button" id="startGroupFromCartButton" title="Start a shared group order">👥 Share</button><button type="button" class="text-button" id="viewCartButton">View all <span aria-hidden="true">↗</span></button></div></div>
+          <div class="cart-meta-bar" id="cartMetaBar" hidden></div>
+          <div id="cartContents" class="cart-contents"><div class="cart-empty"><span aria-hidden="true">♧</span><p>Your cart is waiting for something delicious.</p><small>Ask Genie or explore the menu to add an item.</small></div></div>
+          <div class="cart-total-row"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div>
+          <button type="button" class="checkout-button" id="checkoutButton" disabled>Review order <span aria-hidden="true">→</span></button>
+          <p class="checkout-note"><span aria-hidden="true">♧</span> You’ll confirm before anything is ordered.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer"><span>© 2026 Twiggy Genie</span><span>Built for safe, delightful ordering</span><span><a href="/docs" target="_blank" rel="noreferrer">API docs</a> · <a href="/healthz" target="_blank" rel="noreferrer">System status</a></span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" hidden>
+    <section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close sign in">×</button>
+      <div class="modal-brand"><span class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></span></div>
+      <div class="eyebrow">A BETTER WAY TO ORDER</div><h2 id="authTitle">Welcome to Twiggy.</h2><p class="modal-copy">Your preferences travel with you. Let's get you settled.</p>
+      <div class="auth-tabs"><button type="button" id="loginTab" class="auth-tab active">Sign in</button><button type="button" id="signupTab" class="auth-tab">Create account</button></div>
+      <form id="authForm" class="stack-form">
+        <div id="nameField" hidden><label for="authName">Your name</label><input id="authName" name="name" type="text" autocomplete="name" placeholder="e.g. Dhyey Patel"></div>
+        <div><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+        <div><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+        <div class="signup-fields" id="signupFields" hidden>
+          <div class="form-two"><div><label for="authCity">City</label><select id="authCity" name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div><div><label for="authDiet">Diet</label><select id="authDiet" name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></div></div>
+          <div><label for="authBudget">Default order budget (₹)</label><input id="authBudget" name="budget" type="number" min="1" max="100000" value="500" inputmode="numeric"></div>
+          <div><label for="authAllergens">Allergens <span class="label-sub">Comma-separated</span></label><input id="authAllergens" name="allergens" type="text" autocomplete="off" placeholder="e.g. peanut, dairy, soy…"></div>
+          <div><label for="authAddress">Delivery address</label><input id="authAddress" name="address" type="text" autocomplete="street-address" placeholder="Area, street, building…"></div>
+        </div>
+        <p class="form-error" id="authError" role="alert"></p>
+        <button class="primary-button" type="submit" id="authSubmit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="demo-divider"><span>OR EXPLORE IMMEDIATELY</span></div>
+      <button type="button" class="secondary-button demo-button" id="demoAuthButton">⚡ Try instant demo account</button>
+      <p class="privacy-note">🔒 Your profile is private and only used to protect your orders.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="menuModal" hidden>
+    <section class="modal menu-modal" role="dialog" aria-modal="true" aria-label="Restaurant menu" aria-labelledby="menuTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close restaurant menu">×</button>
+      <div id="menuContent"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="ordersModal" hidden>
+    <section class="modal orders-modal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close order history">×</button>
+      <div class="eyebrow">YOUR ORDERS</div><h2 id="ordersTitle">Every order, in one place.</h2><p class="modal-copy">Follow your order from the kitchen to your door.</p>
+      <div id="ordersContent"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal" hidden>
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close preferences">×</button>
+      <div class="eyebrow">YOUR PROFILE</div><h2 id="profileTitle">Preferences that matter.</h2><p class="modal-copy">Genie applies these before it recommends or adds any dish.</p>
+      <form id="profileForm" class="stack-form">
+        <div class="form-two"><div><label for="profileCity">Delivery city</label><select id="profileCity" name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div><div><label for="profileDiet">Diet preference</label><select id="profileDiet" name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></div></div>
+        <div><label for="profileAllergens">Allergens <span class="label-sub">Comma-separated</span></label><input id="profileAllergens" name="allergens" type="text" autocomplete="off" placeholder="e.g. peanut, dairy, soy…"></div>
+        <div><label for="profileBudget">Default budget (₹)</label><input id="profileBudget" name="budget" type="number" min="1" max="100000" inputmode="numeric"></div>
+        <div><label for="profileAddress">Delivery address</label><input id="profileAddress" name="address" type="text" autocomplete="street-address" placeholder="Area, street, building…"></div>
+        <p class="form-error" id="profileError" role="alert"></p>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="logoutButton">Sign out</button><button class="primary-button" type="submit">Save preferences <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="checkoutModal" hidden>
+    <section class="modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close order review">×</button>
+      <div class="eyebrow">ONE LAST LOOK</div><h2 id="checkoutTitle">Review your order.</h2><p class="modal-copy">Nothing is placed until you confirm below.</p>
+      <div id="checkoutContent"></div>
+      <p class="form-error" id="checkoutError" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Keep browsing</button><button type="button" id="placeOrderButton" class="primary-button">Confirm & place order <span aria-hidden="true">→</span></button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="groupModal" hidden>
+    <section class="modal group-modal" role="dialog" aria-modal="true" aria-labelledby="groupTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close group order">×</button>
+      <div class="eyebrow">GROUP ORDERING</div>
+      <h2 id="groupTitle">Order together with one link.</h2>
+      <p class="modal-copy" id="groupSubtitle">Share a link so friends can add their own dishes with their own diet and allergen checks.</p>
+      <div id="groupContent"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
