@@ -745,32 +745,56 @@
     if (state.groupStreamAbort) state.groupStreamAbort.abort();
     const controller = new AbortController();
     state.groupStreamAbort = controller;
-    try {
-      const response = await fetch(`/api/group-orders/${encodeURIComponent(code)}/events`, {
-        headers: { Accept: 'text/event-stream' },
-        signal: controller.signal,
-      });
-      if (!response.ok || !response.body) return;
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const blocks = buffer.split('\n\n');
-        buffer = blocks.pop() || '';
-        for (const block of blocks) {
-          const line = block.split('\n').find(x => x.startsWith('data:'));
-          if (!line) continue;
-          try {
-            const snap = JSON.parse(line.slice(5).trim());
-            state.groupData = snap;
-            if (!$('#groupModal').hidden) renderGroupModal(false);
-          } catch { /* ignore */ }
+
+    // Helper: fetch the latest snapshot and re-render the modal if open.
+    async function refreshSnap() {
+      try {
+        const snap = await fetch(`/api/group-orders/${encodeURIComponent(code)}`, { signal: controller.signal });
+        if (!snap.ok) return;
+        const data = await snap.json();
+        if (JSON.stringify(data) !== JSON.stringify(state.groupData)) {
+          state.groupData = data;
+          if (!$('#groupModal').hidden) renderGroupModal(false);
         }
-      }
-    } catch { /* aborted or offline */ }
+      } catch { /* aborted */ }
+    }
+
+    // Poll every 4 seconds so the view is always fresh even if SSE fails.
+    const pollId = setInterval(refreshSnap, 4000);
+    controller.signal.addEventListener('abort', () => clearInterval(pollId));
+
+    // Also subscribe to SSE for instant updates.
+    async function connect() {
+      try {
+        const response = await fetch(`/api/group-orders/${encodeURIComponent(code)}/events`, {
+          headers: { Accept: 'text/event-stream' },
+          signal: controller.signal,
+        });
+        if (!response.ok || !response.body) return;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const blocks = buffer.split('\n\n');
+          buffer = blocks.pop() || '';
+          for (const block of blocks) {
+            const line = block.split('\n').find(x => x.startsWith('data:'));
+            if (!line) continue;
+            try {
+              const snap = JSON.parse(line.slice(5).trim());
+              state.groupData = snap;
+              if (!$('#groupModal').hidden) renderGroupModal(false);
+            } catch { /* ignore */ }
+          }
+        }
+        // Stream ended naturally (60 iterations) — reconnect after 1 s.
+        if (!controller.signal.aborted) setTimeout(connect, 1000);
+      } catch { /* aborted or offline — polling covers it */ }
+    }
+    connect();
   }
 
   async function loadGroupMenuOrRestaurants(group) {

@@ -456,7 +456,7 @@ async def api_group_events(code: str, request: Request):
                 last_signature = sig
             if snap["status"] in {"CHECKED_OUT", "CLOSED"}:
                 break
-            await asyncio.sleep(3)
+            await asyncio.sleep(2)
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -603,7 +603,7 @@ async def api_group_events(code: str, request: Request):
                 last_signature = sig
             if snap["status"] in {"CHECKED_OUT", "CLOSED"}:
                 break
-            await asyncio.sleep(3)
+            await asyncio.sleep(2)
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
