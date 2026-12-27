@@ -73,12 +73,12 @@ sequenceDiagram
     S->>D: check diet, allergens, restaurant open; persist item
     A->>S: preview_order()
     S->>D: save confirmation ID + cart fingerprint + expiry
-    S-->>A: confirmation ID + cart preview
+    S->>A: confirmation ID + cart preview
     A->>A: show preview and ask customer
     A->>S: place_order(confirmation_id)
     S->>D: verify owner, expiry, unused ID, unchanged cart, high-value approval
     S->>D: create order + clear cart + consume confirmation
-    S-->>A: order ID and PLACED status
+    S->>A: order ID and PLACED status
 ```
 
 `place_order` never trusts a prompt or a chat-side boolean. It verifies a stored token created by `preview_order`. Tokens expire after `CONFIRMATION_TTL_SECONDS` (default 300 seconds), are single-use, and are bound to the exact cart snapshot and user. A cart edit invalidates the fingerprint. Totals above ₹2,000 require a separate explicit acknowledgement recorded on the confirmation.
