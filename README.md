@@ -1,5 +1,7 @@
 # Twiggy Genie — order food from any MCP-capable assistant
 
+**Live URL:** <https://twiggy-genie-a89y.onrender.com> · **MCP Endpoint:** `https://twiggy-genie-a89y.onrender.com/mcp` · **Health:** <https://twiggy-genie-a89y.onrender.com/healthz>
+
 Twiggy Genie is a small food-commerce application built for the India AI Open Round 2 AI Engineer brief. It includes a responsive food-discovery site, a multi-turn ordering assistant, a user-scoped commerce API, and a stateless Streamable HTTP MCP endpoint.
 
 **The core ordering path does not require an external AI API key.** The included deterministic planner is the default, so Groq/Gemini/OpenRouter rate limits cannot prevent a user from browsing, editing a cart, or placing an order. An optional OpenAI-compatible model can contribute intent hints, but it never makes diet/allergen decisions or authorizes an order.
@@ -82,10 +84,12 @@ The model output is only a hint for cuisine, dish terms, budget, ETA, quantity, 
 The evaluation contract is implemented exactly:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-a89y.onrender.com/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
+
+*(For local runs, replace `https://twiggy-genie-a89y.onrender.com` with `http://127.0.0.1:8000`.)*
 
 Response:
 
@@ -99,7 +103,7 @@ A normal signup request accepts `name`, `email`, `password`, `city`, `diet`, `al
 
 ## Required MCP tools
 
-Endpoint: `POST https://YOUR-HOST/mcp`
+Endpoint: `POST https://twiggy-genie-a89y.onrender.com/mcp`
 
 The authenticated tool list is exactly:
 
